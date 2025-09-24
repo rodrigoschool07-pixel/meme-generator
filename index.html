@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Meme Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f3f4f6; margin:0; padding:20px; text-align:center; }
+    h1 { margin-bottom:20px; }
+    #memeCanvas { border:1px solid #ccc; max-width:100%; }
+    input, button { margin:10px; padding:10px; font-size:16px; }
+    .row { margin-top:10px; }
+  </style>
+</head>
+<body>
+  <h1>Meme Generator</h1>
+  <div class="row">
+    <input type="file" id="imageUpload" accept="image/*">
+  </div>
+  <div class="row">
+    <input type="text" id="topText" placeholder="Top text">
+    <input type="text" id="bottomText" placeholder="Bottom text">
+  </div>
+  <div class="row">
+    <button id="generateBtn">Generate Meme</button>
+    <button id="downloadBtn">Download</button>
+  </div>
+  <canvas id="memeCanvas"></canvas>
+
+  <script>
+    const imageUpload = document.getElementById('imageUpload');
+    const topText = document.getElementById('topText');
+    const bottomText = document.getElementById('bottomText');
+    const generateBtn = document.getElementById('generateBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const canvas = document.getElementById('memeCanvas');
+    const ctx = canvas.getContext('2d');
+    let image = null;
+
+    imageUpload.addEventListener('change', () => {
+      const file = imageUpload.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        image = new Image();
+        image.src = reader.result;
+        image.onload = () => {
+          canvas.width = image.width;
+          canvas.height = image.height;
+          ctx.drawImage(image, 0, 0);
+        };
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function drawMeme() {
+      if (!image) return;
+      ctx.drawImage(image, 0, 0);
+      ctx.font = 'bold 48px Impact';
+      ctx.fillStyle = 'white';
+      ctx.strokeStyle = 'black';
+      ctx.lineWidth = 3;
+      ctx.textAlign = 'center';
+
+      ctx.fillText(topText.value.toUpperCase(), canvas.width / 2, 60);
+      ctx.strokeText(topText.value.toUpperCase(), canvas.width / 2, 60);
+
+      ctx.fillText(bottomText.value.toUpperCase(), canvas.width / 2, canvas.height - 20);
+      ctx.strokeText(bottomText.value.toUpperCase(), canvas.width / 2, canvas.height - 20);
+    }
+
+    generateBtn.addEventListener('click', drawMeme);
+
+    downloadBtn.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'meme.png';
+      link.href = canvas.toDataURL();
+      link.click();
+    });
+  </script>
+</body>
+</html>
